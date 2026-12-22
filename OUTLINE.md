@@ -550,7 +550,7 @@ Reflect critically on the assumptions, limitations, and implications of the work
 - **Uniformity of states:** Assumed that last-slot and last-layer states are uniformly random after the first three pairs. Is this true? If certain F2L solutions are more common (e.g., faster rotationless solutions), state distributions may skew. Impact: would change the weighting of OLL/PLL cases.
 - **Deterministic algorithms:** The model assumes each case has a pre-selected algorithm. In practice, a solver might choose algorithms on the fly (lookahead, ergonomics). Impact: the "alternate angles" technique overstates the gain if good angles are already chosen.
 - **No rotations, no lookahead:** The F2L data excludes rotations (x, y, z moves) and assumes pre-selected solutions. Real solves include cube rotations and lookahead. Impact: the baseline movecount may not match wall-clock time.
-- **FTM metric:** The paper uses FTM (U2 = 1), not half-turn metric (HTM, where U2 = 2) or others. This choice affects all comparisons. Discussion: FTM is closer to human solve time (since U2 is performed as a single rotation), but HTM is more granular.
+- **FTM metric:** The paper uses FTM (U2 = 1), not quarter-turn metric (QTM, where U2 = 2) or others. This choice affects all comparisons. Discussion: FTM is closer to human solve time (since U2 is performed as a single rotation), but QTM is more granular.
 
 **Subsection 7.2: Limitations of Scope**
 - **Last layer only:** The analysis optimizes only the last slot and last layer. A full system would include the cross and F2L, where larger improvements may be possible.
@@ -659,7 +659,7 @@ The paper ends here. An appendix may include:
 
 1. **U2 insert algorithms:** What exact algorithms are you calling "U2 insert"? How does it differ from the standard insert, and what is your preferred standard insert for comparison?
 2. **Algorithm selection:** How is one algorithm chosen among alternatives for a given case? (Shortest, random among shortest, solver preference?) Does this change per technique?
-3. **Metric finality:** Is FTM your final choice, or are you considering other metrics (HTM, QTM, STM)?
+3. **Metric finality:** Is FTM your final choice, or are you considering other metrics (QTM, STM)?
 4. **Cancellations scope:** Are cancellations applied to all techniques, or tested separately as a distinct optimization?
 5. **Two-step rule scope:** In which steps is the two-step minimization rule applied? (Last pair insertion only, OLL angle choice, PLL angle choice, or all?)
 6. **Real-solve data:** Do you have recorded solves (video or move sequences) available for validation?
