@@ -1,35 +1,22 @@
-# CFOP Last-Slot-Last-Layer Paper: Outline Brief
+# CFOP Last-Slot-Last-Layer Paper: Project Brief
 
-## Project Status (Updated 2026-11-05)
+## Status
 
-**Completed:**
-- ✅ Detailed 15-page outline (`OUTLINE.md`) with section-by-section guidance, page budgets, data requirements, and quality checks.
-- ✅ Identified current codebase: spreadsheet (LSLL distributions.xlsx) with inelegant AUF handling, and structured JSON algorithm data (cube-simulator-and-algs/).
-- ✅ Generated `questions.txt` with 15 clarification questions for author.
+- `OUTLINE.md`, the detailed 15-page outline, is written.
+- `questions.txt` has 15 questions for the author. They are not answered yet.
+- The spreadsheet (LSLL distributions.xlsx) and the algorithm JSON (cube-simulator-and-algs/: cases, angles, scores, votes) are not in this repo. Ask the author for them when the code needs them.
 
-**Next phase (awaiting author answers):**
-1. Confirm data sources (JSON vs. spreadsheet preference).
-2. Define movecount metric precisely (FTM counting rules).
-3. Clarify algorithm angle handling (single best, or distribution across angles).
-4. Define AUF distribution parameters and application scope.
-5. Explain magiccube integration (what is it, how to use it for simulation/testing).
-6. Provide exact algorithms for U2 insert, sledge insert, standard baseline.
-7. **Then:** Build clean Python codebase with separated Distribution classes, convolution pipeline, and simulation hooks.
+## Current task
 
-**Key decisions made (for continuity):**
-- The outline is comprehensive, following the CLAUDE.md rubric closely. It identifies where independence breaks and appropriate models for each technique.
-- The existing spreadsheet combines AUFs inelegantly; the new codebase will track them separately.
-- Algorithm JSON data in cube-simulator-and-algs/ is structured (cases, angles, scores, votes); need to decide on aggregation strategy.
+Once the author answers `questions.txt`, build the Python code that computes the paper's distributions: see "Code plan" below. The answers that matter most are the data source, movecount rules, angle handling, AUF distribution, what magiccube is, and the exact U2, sledge and standard insert algorithms.
 
----
+## Rules
 
-## Your job
-
-Create a detailed outline of the paper and save it as `OUTLINE.md`. Do not write the paper.
-
-The author writes in their own voice and has a graded-exam mindset. Every section must earn marks under the rubric below. Do not invent data, results, algorithms, or personal anecdotes. Mark anything unavailable as `[NEEDED FROM AUTHOR]`.
-
-Ask the author before finalizing if a blocking item in "Open questions" would change the structure. Otherwise, note your assumption and continue.
+- Do not write the paper. The author writes it in their own voice.
+- Do not invent data, results, algorithms, or personal anecdotes. Mark anything unavailable as `[NEEDED FROM AUTHOR]`.
+- Ask the author first if an open question would change the structure of the outline or the code. Otherwise, note your assumption and continue.
+- When the author settles something, update this file.
+- Every section of the paper must earn marks under the rubric below.
 
 ## Paper at a glance
 
@@ -167,16 +154,18 @@ Go beyond describing results. Link to aims, consider limitations, compare approa
 **5. Use of mathematics: relevant, precise, sophisticated, rigorous, thoroughly understood**
 Mathematics must be appropriate to the course and support the aim. Avoid overcomplication where simpler mathematics works. Be error-free with appropriate accuracy. Justify or prove relevant claims, and demonstrate understanding through reasoning and examples rather than correct answers alone. Sophistication can include challenging concepts, multiple perspectives, and links between areas of mathematics. Technology is encouraged, but understanding must be shown. Doing a few things well beats doing many things poorly.
 
-## Required outline format
+## Outline format
 
-Start `OUTLINE.md` with:
+`OUTLINE.md` already follows this format. Keep to it if the author asks for a revision.
+
+It starts with:
 
 - The final research question
 - A short statement of the central argument
 - A page-budget table totaling 15-16 pages
 - A list of data still needed
 
-Then provide this for each section and subsection:
+Then it gives this for each section and subsection:
 
 - **Purpose and claim:** What this section establishes
 - **Pages:** Budget
@@ -201,7 +190,7 @@ Suggested page budget, which you may adjust with a reason:
 | Results and comparison | 2 |
 | Validation, reflection, conclusion | 2 |
 
-## Quality checks before finishing
+## Quality checks after revising the outline
 
 - Is there a clear central argument, not just a list of techniques?
 - Does every technique have a valid mathematical model?
@@ -211,7 +200,9 @@ Suggested page budget, which you may adjust with a reason:
 - Can a reader see why full distributions, rather than means alone, matter?
 - Does the page budget stay within 16 pages?
 
-## Open questions for the author (answered later after first pass)
+## Open questions for the author
+
+`questions.txt` has the detailed list. These affect the paper most:
 
 1. What exact U2 insert algorithms are meant, and which standard insert is the comparison?
 2. Which algorithm set defines each step's movecount, and how is one chosen among alternatives?
@@ -221,62 +212,40 @@ Suggested page budget, which you may adjust with a reason:
 6. Are real reconstructed solves available for validation?
 7. Does the assignment specify line spacing, citation style, or course-level expectations?
 
----
+## Code plan
 
-## Instructions for Next Agent
+The existing spreadsheet mixes AUFs into its combined distributions. The new code tracks them separately.
 
-**When the author provides answers to questions.txt:**
+1. **Structure:** `src/distributions/`, `src/convolution/`, `src/simulation/`, `src/utils/`
+   - `Distribution` class: movecount → probability mapping, with operations (convolve, DFT, mean/std/quantiles).
+   - `Metric` class: counts moves from algorithm strings.
+   - `AlgorithmSet` class: loads and aggregates OLL/PLL/COLL/etc. from JSON and/or spreadsheet, including multiple angles (by score/vote weighting or enumeration).
+   - `Convolution` pipeline: direct convolution + DFT, configurable by technique.
+   - `Simulator` module: uses magiccube (or an alternative) to test sledges, U2 inserts, and edge-orientation effects.
+   - Config file: AUF parameters, metric, data source, algorithm selection strategy.
 
-1. **Read and organize clarifications:**
-   - Update this CLAUDE.md with any new information (metric finality, algorithm definitions, magiccube details).
-   - Note any scope changes or new priorities.
-
-2. **Design and build the Python codebase:**
-   - Structure: `src/distributions/`, `src/convolution/`, `src/simulation/`, `src/utils/`
-   - Core components:
-     - `Distribution` class: movecount → probability mapping, with operations (convolve, DFT, mean/std/quantiles).
-     - `Metric` class: handles FTM parsing from algorithm strings.
-     - `AlgorithmSet` class: loads and aggregates OLL/PLL/COLL/etc. from JSON and/or spreadsheet.
-     - `Convolution` pipeline: direct convolution + DFT, configurable by technique.
-     - `Simulator` module: integrate magiccube (or alternative) for testing sledges, U2 inserts, edge-orientation effects.
-   - Data layer: parse JSON files cleanly, extract movecounts, handle multiple angles (by score/vote weighting or enumeration).
-   - Config file: AUF parameters, metric choice, data sources (JSON vs. spreadsheet), algorithm selection strategy.
-
-3. **Verify and validate:**
-   - Parse movecount from algorithm strings and compare against magiccube (once integrated).
-   - Test sledge insert edge-orientation changes.
-   - Test U2 insert algorithms (once defined).
+2. **Verify:**
+   - Compare parsed movecounts against magiccube.
+   - Test sledge insert edge-orientation changes, and the U2 insert algorithms once defined.
    - Verify convolution against direct enumeration on a few cases.
 
-4. **Generate baseline distributions:**
-   - Compute independent baseline (pre-AUF, LS, OLL, PLL, post-AUF) using the chosen method (JSON data).
-   - Convolve to final baseline distribution.
-   - Report mean, std dev, quantiles.
+3. **Baseline:** compute each independent step (pre-AUF, LS, OLL, PLL, post-AUF), convolve to the final distribution, and report mean, standard deviation, and quantiles.
 
-5. **Implement each technique:**
+4. **Techniques:**
    - Two-step choice: state-by-state enumeration.
-   - Sledge + COLL + ZBLS+ZBLL: conditional/mixture models.
+   - Sledge, COLL, ZBLS+ZBLL: conditional/mixture models.
    - Cancellations: simulation (sequence-level analysis).
-   - Alt. angles: distribution aggregation.
-   - Create comparison tables and visualizations.
+   - Alternate angles: distribution aggregation.
+   - Comparison tables and visualizations.
 
-6. **Output:**
-   - `data_distributions.py`: loaded and cached distributions (baseline for each step, combined baseline, per-technique results).
+5. **Output:**
+   - `data_distributions.py`: loaded and cached distributions (each baseline step, combined baseline, per-technique results).
    - `convolution.py`: convolution and DFT logic.
    - `simulation.py`: magiccube integration and test harness.
    - `results.json` or pickle: final distributions for each technique (for paper figures).
    - `validation_report.txt`: comparison vs. enumeration/simulation, confidence intervals.
-   - Update CLAUDE.md with any changes.
 
-**Blocking issues:**
-- If magiccube is unavailable or incompatible, use alternative (e.g., `rubiks-cube` Python package, or pure algorithm string parsing + manual verification).
-- If JSON and spreadsheet data conflict, consult author; prioritize JSON unless told otherwise.
-- If movecount metric is ambiguous, implement both FTM and HTM, with config switch.
-
-**Timeline estimate:**
-- Data loading + parsing: 2–3 hours.
-- Distribution + convolution module: 2–3 hours.
-- Baseline computation: 1 hour.
-- Technique implementations: 4–6 hours (state enumeration, simulation, aggregation).
-- Testing + validation: 2–3 hours.
-- **Total: ~15–20 hours** (parallel work welcome).
+**If something is blocked:**
+- magiccube unavailable or incompatible: use an alternative (e.g., the `rubiks-cube` Python package, or algorithm string parsing plus manual verification).
+- JSON and spreadsheet disagree: ask the author; prioritize JSON unless told otherwise.
+- Metric not confirmed: support both FTM (U2 = 1 move) and QTM (U2 = 2 moves), with a config switch. HTM is another name for FTM, not a third option.
